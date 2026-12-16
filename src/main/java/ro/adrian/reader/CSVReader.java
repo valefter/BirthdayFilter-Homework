@@ -1,27 +1,23 @@
 package ro.adrian.reader;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import ro.adrian.PersonResultValidator;
 import ro.adrian.model.PersonResult;
 
 import java.io.IOException;
-import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
+@RequiredArgsConstructor
 public class CSVReader {
 
   private final FileLinesReader fileLinesReader;
   private final PersonResultValidator personResultValidator;
   private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-
-  public CSVReader(FileLinesReader fileLinesReader, PersonResultValidator personResultValidator) {
-    this.fileLinesReader = fileLinesReader;
-    this.personResultValidator = personResultValidator;
-  }
 
   public List<PersonResult> readCsv(String fileName) throws IOException {
     List<String> csvLines = fileLinesReader.readLines(fileName);
@@ -33,22 +29,22 @@ public class CSVReader {
 
     csvLines.removeFirst();
 
-    for (String line : csvLines) {
-      PersonResult personResult = null;
-      try {
-        personResult = parseCsvLine(line);
-      } catch (ParseException e) {
-        log.warn("Skipping invalid CSV line: {}", e.getMessage());
-      }
-      if (personResult != null) {
-        persons.add(personResult);
-      }
-    }
+    persons = csvLines.stream()
+            .map(line -> {
+              try {
+                return parseCsvLine(line);
+              } catch (IllegalArgumentException e) {
+                log.warn("Skipping invalid CSV line", e);
+                return null;
+              }
+            })
+            .filter(person -> person != null)
+            .toList();
     log.info("CSV processing completed");
     return persons;
   }
 
-  private PersonResult parseCsvLine(String line) throws ParseException {
+  private PersonResult parseCsvLine(String line)  {
     personResultValidator.validate(line);
     String[] lineParts = line.split(",", -1);
 

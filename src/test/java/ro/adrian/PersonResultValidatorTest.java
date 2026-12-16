@@ -5,7 +5,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.text.ParseException;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -21,7 +20,7 @@ class PersonResultValidatorTest {
 
     // when + then
     assertThatThrownBy(() -> validator.validate(input))
-        .isInstanceOf(ParseException.class)
+        .isInstanceOf(IllegalArgumentException.class)
         .hasMessage(expectedErrorMessage);
   }
 
